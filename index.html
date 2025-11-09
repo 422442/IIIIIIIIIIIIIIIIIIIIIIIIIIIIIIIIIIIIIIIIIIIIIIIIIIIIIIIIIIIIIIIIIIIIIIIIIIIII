@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPU Scheduling Assignment</title>
+    <!-- Importing Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for Gantt chart blocks */
+        .gantt-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem 1rem;
+            border: 1px solid #4B5563; /* gray-600 */
+            color: white;
+            font-weight: 600;
+            height: 60px;
+            text-align: center;
+        }
+        .gantt-time {
+            position: absolute;
+            bottom: -20px;
+            left: -5px;
+            font-size: 0.75rem;
+            color: #1F2937; /* gray-800 */
+        }
+        .gantt-time-end {
+            position: absolute;
+            bottom: -20px;
+            right: -5px;
+            font-size: 0.75rem;
+            color: #1F2937; /* gray-800 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans leading-relaxed">
+
+    <div class="container mx-auto max-w-4xl p-4 sm:p-8 my-10 bg-white rounded-lg shadow-lg">
+
+        <h1 class="text-3xl font-bold text-gray-900 mb-6 border-b pb-4">Assignment 2: CPU Scheduling</h1>
+
+        <!-- Section 1: CPU Scheduling Criteria -->
+        <section class="mb-8">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-4">1. CPU Scheduling Criteria</h2>
+            <p class="mb-4 text-gray-700">
+                CPU scheduling criteria are metrics used to evaluate the performance of different scheduling algorithms. The primary goal is to optimize the system's efficiency, responsiveness, and fairness.
+            </p>
+            <ul class="list-disc list-inside space-y-3 text-gray-700">
+                <li>
+                    <strong class="font-semibold text-gray-800">CPU Utilization:</strong> The percentage of time the CPU is busy processing tasks. The goal is to maximize this, keeping the CPU as busy as possible (typically 40% to 90%).
+                </li>
+                <li>
+                    <strong class="font-semibold text-gray-800">Throughput:</strong> The number of processes completed per unit of time. The goal is to maximize throughput, indicating high system efficiency.
+                </li>
+                <li>
+                    <strong class="font-semibold text-gray-800">Turnaround Time:</strong> The total time taken for a process to complete, from its submission to its termination. This includes waiting time and execution time. The goal is to minimize this.
+                </li>
+                <li>
+                    <strong class="font-semibold text-gray-800">Waiting Time:</strong> The total time a process spends in the ready queue, waiting for its turn on the CPU. The goal is to minimize this, as it represents wasted time for the process.
+                </li>
+                <li>
+                    <strong class="font-semibold text-gray-800">Response Time:</strong> The time from when a request is submitted until the first response is produced. This is crucial for interactive systems. The goal is to minimize this for a responsive feel.
+                </li>
+            </ul>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6 mb-2">Impact and Trade-offs</h3>
+            <p class="text-gray-700">
+                These criteria often conflict. For example, minimizing response time (as in <strong class="font-medium">Round Robin</strong>) involves frequent context switches. This overhead can decrease overall throughput and increase the total turnaround time. Conversely, maximizing throughput (as in <strong class="font-medium">Shortest Job First</strong>) might lead to high waiting times (starvation) for long processes, which is unfair. A simple <strong class="font-medium">FCFS</strong> algorithm is fair but can result in high average waiting times if a short process gets stuck behind a long one (the "convoy effect").
+            </p>
+        </section>
+
+        <!-- Section 2: Preemptive vs. Non-Preemptive -->
+        <section class="mb-8">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-4">2. Preemptive vs. Non-Preemptive Scheduling</h2>
+            
+            <h3 class="text-lg font-semibold text-gray-800 mb-2">Non-Preemptive Scheduling</h3>
+            <p class="mb-4 text-gray-700">
+                In non-preemptive scheduling, once a process is allocated the CPU, it runs until it either terminates or voluntarily blocks (e.g., to wait for I/O). The scheduler cannot force the process to give up the CPU.
+            </p>
+            <ul class="list-disc list-inside space-y-2 text-gray-700 mb-4">
+                <li><strong>Examples:</strong> First-Come, First-Served (FCFS), non-preemptive Shortest Job First (SJF).</li>
+                <li><strong>Preferable Scenarios:</strong> Simple batch systems where predictability is important and the overhead of context switching is undesirable. It's not suitable for systems requiring user interaction.</li>
+            </ul>
+
+            <h3 class="text-lg font-semibold text-gray-800 mb-2">Preemptive Scheduling</h3>
+            <p class="mb-4 text-gray-700">
+                In preemptive scheduling, the currently running process can be interrupted by the operating system and moved to the ready queue. This can happen when its time quantum expires (Round Robin) or when a higher-priority process becomes ready.
+            </p>
+            <ul class="list-disc list-inside space-y-2 text-gray-700">
+                <li><strong>Examples:</strong> Round Robin (RR), Shortest Remaining Time First (SRTF, preemptive SJF), Priority Scheduling.</li>
+                <li><strong>Preferable Scenarios:</strong> Essential for time-sharing and real-time systems. It ensures responsiveness by preventing any single process from monopolizing the CPU, allowing the system to handle user input and high-priority tasks promptly.</li>
+            </ul>
+        </section>
+
+        <!-- Section 3: Multiple-Processor Scheduling -->
+        <section class="mb-8">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-4">3. Multiple-Processor Scheduling</h2>
+            <p class="mb-4 text-gray-700">
+                Single-processor scheduling involves selecting one process from the ready queue to run on the single CPU. Multiple-processor scheduling is more complex because the scheduler must decide not only *which* process to run, but also *on which CPU* to run it. Most modern systems use this, often with each processor scheduling itself from a common ready queue or its own private queue.
+            </p>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6 mb-2">Key Challenges</h3>
+            <ul class="list-disc list-inside space-y-3 text-gray-700">
+                <li>
+                    <strong class="font-semibold text-gray-800">Load Balancing:</strong> This is the effort to keep the workload distributed evenly across all processors. If one CPU is idle while another is overloaded, performance suffers. Systems can use *push migration* (a task pushes processes from busy CPUs to idle ones) or *pull migration* (an idle CPU pulls a task from a busy queue). The challenge is to balance the load without incurring excessive migration overhead.
+                </li>
+                <li>
+                    <strong class="font-semibold text-gray-800">Processor Affinity:</strong> When a process runs on a CPU, it populates that CPU's cache with its data. This makes future memory accesses faster. If the process is moved (migrated) to another CPU, the new CPU's cache must be repopulated, which is slow. This preference for a process to stay on the same CPU is called processor affinity. The challenge is that load balancing and processor affinity are opposing goals: trying to balance the load may move processes, breaking their affinity and reducing performance.
+                </li>
+            </ul>
+        </section>
+
+        <!-- Section 4: CPU Scheduling Calculations -->
+        <section>
+            <h2 class="text-2xl font-semibold text-gray-800 mb-4">4. CPU Scheduling Algorithm Analysis</h2>
+            
+            <!-- Process Table -->
+            <h3 class="text-lg font-semibold text-gray-800 mb-2">Process Data</h3>
+            <div class="overflow-x-auto rounded-lg border border-gray-200 mb-6">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-100">
+                        <tr>
+                            <th class="p-3 font-semibold">Process</th>
+                            <th class="p-3 font-semibold">Arrival Time (ms)</th>
+                            <th class="p-3 font-semibold">Burst Time (ms)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        <tr>
+                            <td class="p-3">P1</td>
+                            <td class="p-3">0</td>
+                            <td class="p-3">8</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3">P2</td>
+                            <td class="p-3">1</td>
+                            <td class="p-3">4</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3">P3</td>
+                            <td class="p-3">2</td>
+                            <td class="p-3">9</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3">P4</td>
+                            <td class="p-3">3</td>
+                            <td class="p-3">5</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- a) & b) FCFS -->
+            <div class="mb-8">
+                <h3 class="text-xl font-semibold text-gray-800 mb-3">a/b) First-Come, First-Served (FCFS)</h3>
+                <p class="text-gray-700 mb-4">Processes are executed in the order they arrive.</p>
+                
+                <!-- FCFS Gantt Chart -->
+                <h4 class="text-md font-semibold text-gray-800 mb-2">Gantt Chart (FCFS)</h4>
+                <div class="w-full overflow-x-auto mb-4">
+                    <div class="flex relative" style="width: 520px;"> <!-- Total width = (8+4+9+5) * 20px -->
+                        <div class="gantt-block bg-blue-500" style="width: 160px;">P1<span class="gantt-time">0</span></div>
+                        <div class="gantt-block bg-green-500" style="width: 80px;">P2<span class="gantt-time">8</span></div>
+                        <div class="gantt-block bg-yellow-500" style="width: 180px;">P3<span class="gantt-time">12</span></div>
+                        <div class="gantt-block bg-red-500" style="width: 100px;">P4<span class="gantt-time">21</span><span class="gantt-time-end">26</span></div>
+                    </div>
+                </div>
+
+                <!-- FCFS Calculations Table -->
+                <div class="overflow-x-auto rounded-lg border border-gray-200 mb-4">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="p-3">Process</th>
+                                <th class="p-3">CT</th>
+                                <th class="p-3">Turnaround Time (TAT)</th>
+                                <th class="p-3">Waiting Time (WT)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 text-gray-700">
+                            <tr><td class="p-3">P1</td><td class="p-3">8</td><td class="p-3">8 - 0 = 8</td><td class="p-3">8 - 8 = 0</td></tr>
+                            <tr><td class="p-3">P2</td><td class="p-3">12</td><td class="p-3">12 - 1 = 11</td><td class="p-3">11 - 4 = 7</td></tr>
+                            <tr><td class="p-3">P3</td><td class="p-3">21</td><td class="p-3">21 - 2 = 19</td><td class="p-3">19 - 9 = 10</td></tr>
+                            <tr><td class="p-3">P4</td><td class="p-3">26</td><td class="p-3">26 - 3 = 23</td><td class="p-3">23 - 5 = 18</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-gray-800 font-semibold">Average Turnaround Time: (8 + 11 + 19 + 23) / 4 = <strong class="text-blue-600">15.25 ms</strong></p>
+                <p class="text-gray-800 font-semibold">Average Waiting Time: (0 + 7 + 10 + 18) / 4 = <strong class="text-blue-600">8.75 ms</strong></p>
+            </div>
+
+            <!-- a) & b) SJF (Non-preemptive) -->
+            <div class="mb-8">
+                <h3 class="text-xl font-semibold text-gray-800 mb-3">a/b) Non-Preemptive Shortest Job First (SJF)</h3>
+                <p class="text-gray-700 mb-4">At T=0, P1 starts. It runs to completion (T=8). At T=8, the ready queue has P2(BT=4), P3(BT=9), and P4(BT=5). P2 is shortest and runs next. Then P4, then P3.</p>
+                
+                <!-- SJF Gantt Chart -->
+                <h4 class="text-md font-semibold text-gray-800 mb-2">Gantt Chart (SJF)</h4>
+                <div class="w-full overflow-x-auto mb-4">
+                    <div class="flex relative" style="width: 520px;"> <!-- Total width = (8+4+5+9) * 20px -->
+                        <div class="gantt-block bg-blue-500" style="width: 160px;">P1<span class="gantt-time">0</span></div>
+                        <div class="gantt-block bg-green-500" style="width: 80px;">P2<span class="gantt-time">8</span></div>
+                        <div class="gantt-block bg-red-500" style="width: 100px;">P4<span class="gantt-time">12</span></div>
+                        <div class="gantt-block bg-yellow-500" style="width: 180px;">P3<span class="gantt-time">17</span><span class="gantt-time-end">26</span></div>
+                    </div>
+                </div>
+
+                <!-- SJF Calculations Table -->
+                <div class="overflow-x-auto rounded-lg border border-gray-200 mb-4">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="p-3">Process</th>
+                                <th class="p-3">CT</th>
+                                <th class="p-3">Turnaround Time (TAT)</th>
+                                <th class="p-3">Waiting Time (WT)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 text-gray-700">
+                            <tr><td class="p-3">P1</td><td class="p-3">8</td><td class="p-3">8 - 0 = 8</td><td class="p-3">8 - 8 = 0</td></tr>
+                            <tr><td class="p-3">P2</td><td class="p-3">12</td><td class="p-3">12 - 1 = 11</td><td class="p-3">11 - 4 = 7</td></tr>
+                            <tr><td class="p-3">P3</td><td class="p-3">26</td><td class="p-3">26 - 2 = 24</td><td class="p-3">24 - 9 = 15</td></tr>
+                            <tr><td class="p-3">P4</td><td class="p-3">17</td><td class="p-3">17 - 3 = 14</td><td class="p-3">14 - 5 = 9</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-gray-800 font-semibold">Average Turnaround Time: (8 + 11 + 24 + 14) / 4 = <strong class="text-green-600">14.25 ms</strong></p>
+                <p class="text-gray-800 font-semibold">Average Waiting Time: (0 + 7 + 15 + 9) / 4 = <strong class="text-green-600">7.75 ms</strong></p>
+            </div>
+
+            <!-- a) & b) Round Robin (Q=3) -->
+            <div class="mb-8">
+                <h3 class="text-xl font-semibold text-gray-800 mb-3">a/b) Round Robin (RR) (Quantum = 3 ms)</h3>
+                <p class="text-gray-700 mb-4">Processes run in FCFS order for a maximum of 3ms before being moved to the end of the ready queue.</p>
+                
+                <!-- RR Gantt Chart -->
+                <h4 class="text-md font-semibold text-gray-800 mb-2">Gantt Chart (RR, Q=3)</h4>
+                <div class="w-full overflow-x-auto mb-4">
+                    <div class="flex relative" style="width: 520px;"> <!-- Total burst is 26ms. 26 * 20px = 520px -->
+                        <!-- | P1 | P2 | P3 | P4 | P1 | P2 | P3 | P4 | P1 | P3 | -->
+                        <!-- 0  3  6  9  12 15 16 19 21 23 26 -->
+                        <div class="gantt-block bg-blue-500" style="width: 60px;">P1<span class="gantt-time">0</span></div>
+                        <div class="gantt-block bg-green-500" style="width: 60px;">P2<span class="gantt-time">3</span></div>
+                        <div class="gantt-block bg-yellow-500" style="width: 60px;">P3<span class="gantt-time">6</span></div>
+                        <div class="gantt-block bg-red-500" style="width: 60px;">P4<span class="gantt-time">9</span></div>
+                        <div class="gantt-block bg-blue-500" style="width: 60px;">P1<span class="gantt-time">12</span></div>
+                        <div class="gantt-block bg-green-500" style="width: 20px;">P2<span class="gantt-time">15</span></div>
+                        <div class="gantt-block bg-yellow-500" style="width: 60px;">P3<span class="gantt-time">16</span></div>
+                        <div class="gantt-block bg-red-500" style="width: 40px;">P4<span class="gantt-time">19</span></div>
+                        <div class="gantt-block bg-blue-500" style="width: 40px;">P1<span class="gantt-time">21</span></div>
+                        <div class="gantt-block bg-yellow-500" style="width: 60px;">P3<span class="gantt-time">23</span><span class="gantt-time-end">26</span></div>
+                    </div>
+                </div>
+
+                <!-- RR Calculations Table -->
+                <div class="overflow-x-auto rounded-lg border border-gray-200 mb-4">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="p-3">Process</th>
+                                <th class="p-3">CT</th>
+                                <th class="p-3">Turnaround Time (TAT)</th>
+                                <th class="p-3">Waiting Time (WT)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 text-gray-700">
+                            <tr><td class="p-3">P1</td><td class="p-3">23</td><td class="p-3">23 - 0 = 23</td><td class="p-3">23 - 8 = 15</td></tr>
+                            <tr><td class="p-3">P2</td><td class="p-3">16</td><td class="p-3">16 - 1 = 15</td><td class="p-3">15 - 4 = 11</td></tr>
+                            <tr><td class="p-3">P3</td><td class="p-3">26</td><td class="p-3">26 - 2 = 24</td><td class="p-3">24 - 9 = 15</td></tr>
+                            <tr><td class="p-3">P4</td><td class="p-3">21</td><td class="p-3">21 - 3 = 18</td><td class="p-3">18 - 5 = 13</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-gray-800 font-semibold">Average Turnaround Time: (23 + 15 + 24 + 18) / 4 = <strong class="text-red-600">20.0 ms</strong></p>
+                <p class="text-gray-800 font-semibold">Average Waiting Time: (15 + 11 + 15 + 13) / 4 = <strong class="text-red-600">13.5 ms</strong></p>
+            </div>
+
+            <!-- c) Best Performing Algorithm -->
+            <div>
+                <h3 class="text-xl font-semibold text-gray-800 mb-3">c) Best Performing Algorithm (by Average Waiting Time)</h3>
+                <ul class="list-disc list-inside space-y-2 text-gray-700">
+                    <li>FCFS AWT: 8.75 ms</li>
+                    <li class="font-semibold text-green-700">Non-Preemptive SJF AWT: 7.75 ms (Best)</li>
+                    <li>Round Robin AWT: 13.5 ms</li>
+                </ul>
+                <p class="text-gray-800 font-semibold mt-4">
+                    Based on the average waiting time criterion, the <strong class="text-green-700">Non-Preemptive Shortest Job First (SJF)</strong> algorithm performs the best for this specific set of processes, with an AWT of 7.75 ms.
+                </p>
+            </div>
+
+        </section>
+
+    </div>
+
+</body>
+</html>
